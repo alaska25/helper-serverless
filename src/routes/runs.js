@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import Run from '../models/Run.js';
 import Connection from '../models/Connection.js';
+import User from '../models/User.js';
 import protect from '../middleware/auth.js';
 import rateLimit from '../middleware/rateLimit.js';
 import { postToPage } from '../services/facebook.js';
+import { PLANS } from '../services/usage.js';
 
 const router = Router();
 router.use(protect);
@@ -21,6 +23,17 @@ router.get('/stats', async (req, res) => {
     Run.countDocuments({ user: req.user._id, 'pendingPost.connection': { $exists: true } }),
   ]);
   res.json({ total, failed, success: total - failed, pending });
+});
+
+router.get('/usage', async (req, res) => {
+  const user = await User.findById(req.user._id).select('plan usageMonth usageCount');
+  const month = new Date().toISOString().slice(0, 7);
+  const plan = user.plan || 'free';
+  res.json({
+    plan,
+    used: user.usageMonth === month ? user.usageCount : 0,
+    limit: PLANS[plan].runs,
+  });
 });
 
 // Approve (optionally edited) text and publish it to Facebook.

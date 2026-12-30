@@ -2,6 +2,7 @@ import Run from '../models/Run.js';
 import KnowledgeDoc from '../models/KnowledgeDoc.js';
 import { generate } from './ai.js';
 import { deliver } from './delivery.js';
+import { consumeRun } from './usage.js';
 
 const MAX_INPUT = 15000;
 
@@ -19,6 +20,10 @@ export async function runAutomation(automation, input = '', source = 'manual') {
   const cleanInput = String(input || '').slice(0, MAX_INPUT);
 
   try {
+    if (!(await consumeRun(automation.user))) {
+      throw new Error('Monthly run limit reached. Upgrade to Pro for more runs.');
+    }
+
     let knowledge = '';
     if (automation.useKnowledge) {
       const docs = await KnowledgeDoc.find({ user: automation.user }).sort('-updatedAt').limit(20);
