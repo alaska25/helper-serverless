@@ -11,7 +11,7 @@ async function viaGroq({ system, prompt, maxTokens }) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+      model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
       max_tokens: maxTokens,
       messages: [
         { role: 'system', content: system },
